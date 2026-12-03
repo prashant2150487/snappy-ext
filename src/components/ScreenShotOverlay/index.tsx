@@ -21,7 +21,6 @@ export default function ScreenshotOverlay({ dataUrl, onClose }: Props) {
   const [crop, setCrop] = useState<CropResult | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
   const [busy, setBusy] = useState(false);
-  const [acted, setActed] = useState(false);
 
   const notify = useCallback((text: string, kind: Toast['kind'] = 'success') => {
     if (toastTimer.current) window.clearTimeout(toastTimer.current);
@@ -72,7 +71,6 @@ export default function ScreenshotOverlay({ dataUrl, onClose }: Props) {
     onStart: () => {
       jobRef.current++;
       setCrop(null);
-      setActed(false);
     },
     onComplete: async (r) => {
       const job = ++jobRef.current;
@@ -92,7 +90,6 @@ export default function ScreenshotOverlay({ dataUrl, onClose }: Props) {
   const clearSelection = useCallback(() => {
     jobRef.current++;
     setCrop(null);
-    setActed(false);
     reset();
   }, [reset]);
 
@@ -101,11 +98,9 @@ export default function ScreenshotOverlay({ dataUrl, onClose }: Props) {
     setBusy(true);
     try {
       await copyPngToClipboard(crop.blob);
-      notify('Image copied to clipboard!');
-      setActed(true);
+      onClose();
     } catch (e) {
       notify(e instanceof Error ? e.message : 'Copy failed.', 'error');
-    } finally {
       setBusy(false);
     }
   };
@@ -114,8 +109,7 @@ export default function ScreenshotOverlay({ dataUrl, onClose }: Props) {
     if (!crop) return;
     try {
       downloadBlob(crop.blob, defaultFilename());
-      notify('Screenshot downloaded');
-      setActed(true);
+      onClose();
     } catch {
       notify('Download failed.', 'error');
     }
@@ -145,11 +139,9 @@ export default function ScreenshotOverlay({ dataUrl, onClose }: Props) {
           bounds={bounds}
           crop={crop}
           busy={busy}
-          acted={acted}
           onCancel={clearSelection}
           onCopy={handleCopy}
           onDownload={handleDownload}
-          onCaptureAgain={clearSelection}
         />
       )}
 

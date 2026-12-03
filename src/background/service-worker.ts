@@ -5,16 +5,7 @@ const RESTRICTED_URL =
 
 const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-// 1. Icon click → open landing page, remembering which tab to capture.
-chrome.action.onClicked.addListener(async (tab) => {
-  const query = tab.id != null ? `?tabId=${tab.id}` : '';
-  await chrome.tabs.create({
-    url: chrome.runtime.getURL('index.html') + query,
-    index: tab.index + 1,
-  });
-});
-
-// 2. Landing page asks us to capture.
+// The popup asks us to capture the active page.
 chrome.runtime.onMessage.addListener((msg: Message, _sender, sendResponse) => {
   if (msg.type !== 'START_CAPTURE') return;
 

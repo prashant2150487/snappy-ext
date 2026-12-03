@@ -61,7 +61,7 @@ export default function LandingPage() {
           {status === 'done' && (
             <div className="status-ok">
               <CheckCircle2 size={16} />
-              Selection mode is open on your previous tab. Come back here to capture again.
+              Selection mode is open on your page.
             </div>
           )}
         </div>

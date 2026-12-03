@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { Camera, Copy, Download, Loader2, X } from 'lucide-react';
+import { Copy, Download, Loader2, X } from 'lucide-react';
 import { clamp, type CropResult, type Rect } from '../../utils/crop';
 import ScreenshotPreview from '../ScreenShotPreview';
 
@@ -8,11 +8,9 @@ interface Props {
   bounds: { width: number; height: number };
   crop: CropResult;
   busy: boolean;
-  acted: boolean; // user already copied/downloaded
   onCancel: () => void;
   onCopy: () => void;
   onDownload: () => void;
-  onCaptureAgain: () => void;
 }
 
 const GAP = 10;
@@ -33,7 +31,7 @@ function place(rect: Rect, bounds: Props['bounds'], size: { w: number; h: number
 }
 
 export default function FloatingToolbar({
-  rect, bounds, crop, busy, acted, onCancel, onCopy, onDownload, onCaptureAgain,
+  rect, bounds, crop, busy, onCancel, onCopy, onDownload,
 }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -76,12 +74,6 @@ export default function FloatingToolbar({
       <button className="ss-btn" title="Download PNG" aria-label="Download PNG" onClick={onDownload}>
         <Download size={18} />
       </button>
-
-      {acted && (
-        <button className="ss-btn ss-btn-text" onClick={onCaptureAgain}>
-          <Camera size={16} /> Capture again
-        </button>
-      )}
     </div>
   );
 }

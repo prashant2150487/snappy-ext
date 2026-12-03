@@ -1,9 +1,12 @@
 import type { CaptureResponse, Message } from '../types';
 
-export function getTargetTabId(): number | null {
+export async function getTargetTabId(): Promise<number | null> {
   const raw = new URLSearchParams(window.location.search).get('tabId');
   const id = raw ? Number(raw) : NaN;
-  return Number.isInteger(id) ? id : null;
+  if (Number.isInteger(id)) return id;
+
+  const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+  return tab?.id ?? null;
 }
 
 export async function requestCapture(tabId: number): Promise<CaptureResponse> {
